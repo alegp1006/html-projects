@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="" />
+    <title></title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="calculator">
+      <div class="calculator_display">0</div>
+      <div class="calculator_keys">
+        <div class="operators">
+          <button class="key-operator operator" data-action="add">+</button>
+          <button class="key-operator operator" data-action="substract">
+            -
+          </button>
+          <button class="key-operator operator" data-action="multiply">
+            x
+          </button>
+          <button class="key-operator operator" data-action="divide">%</button>
+        </div>
+        <div class="panel">
+          <div class="keys">
+            <button>9</button>
+            <button>8</button>
+            <button>7</button>
+            <button>6</button>
+            <button>5</button>
+            <button>4</button>
+            <button>3</button>
+            <button>2</button>
+            <button>1</button>
+            <button>0</button>
+            <button class="key-operator" data-action="decimal">.</button>
+            <button class="key-operator" data-action="clear">AC</button>
+          </div>
+          <button class="key-equal equal-operator" data-action="calculate">
+            =
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script>
+    const calculator = document.querySelector(".calculator");
+    const keys = calculator.querySelector(".calculator_keys");
+    const display = document.querySelector(".calculator_display");
+    const calculate = (n1, operator, n2) => {
+      let result = "";
+
+      if (operator === "add") {
+        result = parseFloat(n1) + parseFloat(n2);
+      } else if (operator === "subtract") {
+        result = parseFloat(n1) - parseFloat(n2);
+      } else if (operator === "multiply") {
+        result = parseFloat(n1) * parseFloat(n2);
+      } else if (operator === "divide") {
+        result = parseFloat(n1) / parseFloat(n2);
+      }
+
+      return result;
+    };
+
+    keys.addEventListener("click", (e) => {
+      const key = e.target;
+      const action = key.dataset.action;
+      const keyContent = key.textContent;
+      const displayedNum = display.textContent;
+      const previousKeyType = calculator.dataset.previousKeyType;
+
+      if (e.target.matches("button")) {
+        if (!action) {
+          if (displayedNum === "0" || previousKeyType === "operator") {
+            display.textContent = keyContent;
+          } else {
+            display.textContent = displayedNum + keyContent;
+          }
+          calculator.dataset.previousKeyType = "number";
+        }
+      }
+
+      if (
+        action === "add" ||
+        action === "subtract" ||
+        action === "multiply" ||
+        action === "divide"
+      ) {
+        key.classList.add("is-depressed");
+        calculator.dataset.previousKeyType = "operator";
+
+        calculator.dataset.firstValue = displayedNum;
+        calculator.dataset.operator = action;
+      }
+      if (action === "decimal") {
+        if (!displayedNum.includes(".")) {
+          display.textContent = displayedNum + ".";
+        } else if (previousKeyType === "operator") {
+          display.textContent = "0.";
+        }
+
+        calculator.dataset.previousKeyType = "decimal";
+      }
+      if (action === "clear") {
+        display.textContent = "0";
+
+        calculator.dataset.previousKeyType = "clear";
+      }
+      if (action === "calculate") {
+        const firstValue = calculator.dataset.firstValue;
+        const operator = calculator.dataset.operator;
+        const secondValue = displayedNum;
+
+        display.textContent = calculate(firstValue, operator, secondValue);
+        calculator.dataset.previousKeyType = "calculate";
+      }
+    });
+  </script>
+</html>
